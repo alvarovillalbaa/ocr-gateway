@@ -1,5 +1,9 @@
 # OCR Gateway
 
+<!-- project-family:start -->
+> **Project family:** [Agent Infrastructure](https://github.com/alvarovillalbaa#agent-infrastructure) · **Area:** Document parsing
+<!-- project-family:end -->
+
 One document parsing interface for TypeScript, Python, React and agent tools. Route PDFs, scans, images and office documents across hosted OCR/vision providers or your own local parsers, with location citations and embedding-ready chunks.
 
 Self-hosted, MIT licensed. Node.js 22+; Python 3.11+. Provider accounts and credits are separate. The gateway does not sell a managed universal provider key.
