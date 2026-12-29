@@ -179,3 +179,7 @@ exact QA refs deleted/read back empty. Do not replay this closed profile.
 Core protocol/runtime JSONs and product/release inputs stay exact. Native
 diagnostic, network/process/whole-host and broad OCR/security/platform limits
 remain explicit; registry/hosting/live-provider/full-product gates stay open.
+
+## Documentation
+
+Use [the reference catalog](REFERENCES.md) to find implementation owners, [sources](SOURCES.md) for provenance and [evidence limits](GAPS.md) before extending a claim.
