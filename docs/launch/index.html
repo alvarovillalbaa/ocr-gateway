@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>OCR Gateway · Where did that chunk come from?</title>
+<style>
+:root{--accent:#18558c;--soft:color-mix(in srgb,var(--accent) 9%,white);--ink:#17202b;--muted:#526171;--line:#d5dde5;--bad:#aa361b;--good:#117053}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f5f7fa;font:16px/1.45 system-ui,sans-serif}
+main{width:min(1120px,93%);margin:auto;padding:28px 0}
+header,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:28px;border-bottom:1px solid var(--line);padding-bottom:18px}
+.brand{font-size:23px;font-weight:720;letter-spacing:-.7px;display:flex;align-items:center;gap:11px}
+.brand svg{height:36px;width:36px;background:var(--accent);border-radius:11px}
+header small{color:var(--accent)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(29px,4vw,47px);letter-spacing:-.046em;line-height:1.13}
+h2{font-size:22px;letter-spacing:-.03em}
+p{color:var(--muted)}
+main>p{margin:8px 0 24px;font-size:17px}
+small,.mono,code{font:14px/1.5 ui-monospace,Consolas,monospace}
+small{display:block;text-transform:uppercase;letter-spacing:.09em;font-size:12px;font-weight:600;color:var(--muted)}
+.bench{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
+section,aside{min-width:0;background:white;border:1px solid var(--line);border-radius:19px;padding:24px;box-shadow:0 5px 16px #2c456805}
+aside{background:#152234;color:white;border-color:transparent}
+aside p,aside small{color:#c0cfdd}
+aside h2{font-size:30px;margin:6px 0 9px}
+button,input,select{font:inherit}
+button,select{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 15px;border-radius:9px;font-weight:600;cursor:pointer}
+button:hover:enabled,select:hover{border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ec9211;outline-offset:3px}
+button[aria-pressed=true],button.primary{color:white;background:var(--accent);border-color:var(--accent)}
+button:disabled{opacity:.55;cursor:default}
+.actions{justify-content:flex-start;gap:9px}
+input{accent-color:var(--accent)}
+footer{margin-top:18px;font-size:14px;color:var(--muted)}
+@media(max-width:850px){.bench{grid-template-columns:1fr}section,aside{padding:18px}main{padding-top:16px}header{margin-bottom:18px}}
+body{background:#f2f6fa}.bench{grid-template-columns:1.28fr 1fr}
+.ranges{display:flex;align-items:center;gap:25px;margin-bottom:18px}
+label{flex:1;display:grid;grid-template-columns:1fr auto;align-items:center;font-weight:600;gap:8px}
+input{width:100%;margin:0;grid-column:span 2;cursor:pointer}
+output{font:15px monospace;color:var(--accent)}
+#doc{padding:10px 0}
+.block{display:flex;gap:15px;padding:12px 0;align-items:baseline;border-bottom:1px solid var(--line);font-size:17px}
+.block small{flex:0 0 34px}
+.block span{white-space:pre-wrap}
+.block:first-child span{font-size:21px;font-weight:660}
+mark{background:#b4ecfc;color:#153469}
+#chunks{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#chunks button{border:1px solid #53677d;background:transparent;color:#e3effc;font-size:15px;padding:7px 12px}
+#chunks button[aria-pressed=true]{background:#adeafa;color:#10354c}
+#quote{background:#233852;border-left:3px solid #adeafa;border-radius:4px;padding:14px;min-height:110px;margin:14px 0;color:#eaf5ff;white-space:pre-wrap;overflow-wrap:anywhere}
+#span{color:#adeafa;margin-top:8px}
+#links{font-size:15px;color:#c1d9ed}
+#heading{font-size:23px}
+@media(max-width:850px){.bench{grid-template-columns:1fr}}
+@media(max-width:470px){.ranges{flex-direction:column;align-items:stretch;gap:12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14V8h6m8 0h6v6M8 22v6h6m8 0h6v-6M13 14h10m-10 4h10m-10 4h7"/></svg>OCR Gateway</div>
+<small>Offline demo &nbsp; / &nbsp; Citation explorer</small>
+</header>
+<h1>Where did that chunk come from?</h1>
+<p>Adjust the chunk size and overlap. Select a chunk to trace it back to every source block it touches.</p>
+<div class="bench">
+<section>
+<div class="ranges">
+<label>Chunk size <output id="length" for="size"></output><input type="range" min="48" max="152" step="8" value="88" id="size"></label>
+<label>Overlap <output id="shared" for="overlap"></output><input type="range" min="0" max="32" step="4" value="16" id="overlap"></label>
+</div>
+<div class="row"><small>Normalized text</small><small id="count"></small></div>
+<div id="doc"></div>
+</section>
+<aside aria-live="polite">
+<small>Chunk index</small>
+<div id="chunks"></div>
+<h2 id="heading"></h2>
+<div id="span" class="mono"></div>
+<div class="mono" id="quote"></div>
+<small>Source blocks</small>
+<div id="links"></div>
+</aside>
+</div>
+<footer>Authored text only. Block labels are local to this example. Offsets locate text, with no claim about factual accuracy. No OCR engine or provider runs.</footer>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+// These nonempty blocks cover the entire single synthetic input.
+const blocks = [
+  'Field notes · West garden\n',
+  'The west bed has six trays. Each tray holds twelve seedlings.\n',
+  'The team moved two trays to the greenhouse before noon.\n',
+  'Four trays remain outdoors. Record their condition at the next visit.'
+];
+const source = blocks.join('');
+let active = 1;
+let spans = [];
+function split() {
+  const size = Number(byId('size').value);
+  const overlap = Number(byId('overlap').value);
+  byId('length').textContent = size;
+  byId('shared').textContent = overlap;
+  spans = [];
+  for (let start = 0; start < source.length; start += size - overlap) {
+    const end = Math.min(start + size, source.length);
+    spans.push({ start, end });
+    if (end === source.length) break;
+  }
+  active = Math.min(active, spans.length - 1);
+  byId('chunks').replaceChildren();
+  spans.forEach((range, i) => {
+    const button = document.createElement('button');
+    button.id = 'chunk' + (i + 1);
+    button.textContent = String(i + 1).padStart(2, '0');
+    button.setAttribute('aria-label', 'Inspect chunk ' + (i + 1));
+    button.onclick = () => { active = i; render(); };
+    byId('chunks').append(button);
+  });
+  render();
+}
+function render() {
+  const {start, end} = spans[active];
+  spans.forEach((_, i) => byId('chunk' + (i + 1)).setAttribute('aria-pressed', i === active));
+  byId('heading').textContent = 'Chunk ' + (active + 1) + ' of ' + spans.length;
+  byId('span').textContent = 'UTF-16 [' + start + ', ' + end + ') · ' + (end - start) + ' units';
+  byId('quote').textContent = source.slice(start, end);
+  byId('count').textContent = source.length + ' UTF-16 units';
+  byId('doc').replaceChildren();
+  const links = [];
+  let cursor = 0;
+  blocks.forEach((text, i) => {
+    const row = document.createElement('div');
+    row.className = 'block';
+    const name = document.createElement('small');
+    name.textContent = 'B' + (i + 1);
+    const line = document.createElement('span');
+    const left = Math.max(start - cursor, 0);
+    const right = Math.min(text.length, end - cursor);
+    if (right > left) {
+      const match = document.createElement('mark');
+      match.textContent = text.slice(left, right);
+      line.append(text.slice(0, left), match, text.slice(right));
+      links.push(name.textContent + ' [' + cursor + ', ' + (cursor + text.length) + ')');
+    } else line.textContent = text;
+    row.append(name, line);
+    byId('doc').append(row);
+    cursor += text.length;
+  });
+  byId('links').textContent = links.join(' · ');
+}
+byId('size').oninput = split;
+byId('overlap').oninput = split;
+split();
+</script>
+</body>
+</html>

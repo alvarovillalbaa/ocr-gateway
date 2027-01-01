@@ -8,6 +8,22 @@ One document parsing interface for TypeScript, Python, React and agent tools. Ro
 
 Self-hosted, MIT licensed. Node.js 22+; Python 3.11+. Provider accounts and credits are separate. The gateway does not sell a managed universal provider key.
 
+**From a search result back to its source.** Move a chunk boundary and see which citations belong with the returned text.
+
+[![A selected text chunk highlighted across source blocks with matching UTF-16 offsets](docs/launch/preview.png)](docs/launch/index.html)
+
+**[Open the offline demo](docs/launch/index.html)** · [Watch the 30-second walkthrough](docs/launch/demo.mp4) · [Five use cases](docs/launch/use-cases.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
+
+On GitHub, use **Download raw file** on the demo and open the saved HTML in a browser. No sign-in, API key or server required. The demo calculates chunk boundaries over authored text. It runs without a parser, OCR engine or provider.
+
+**Install the Node.js 22+ candidate** for your backend. For Python, local extraction and optional tools, see [Install](#install) and [Python setup](python/README.md).
+
+```sh
+npm install https://github.com/alvarovillalbaa/ocr-gateway/releases/download/v0.2.0-native-charts.1/alvarovillalbaa-ocr-gateway-0.2.0.tgz
+```
+
+---
+
 ## Install
 
 Install the native-chart candidate (npm/PyPI registry publication is separate):
